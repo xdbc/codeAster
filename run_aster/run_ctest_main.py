@@ -209,6 +209,11 @@ def parse_args(argv):
         default=None,
         help="create a 'run_testcases.xml' report file",
     )
+    parser.add_argument(
+        "--testdir",
+        action="store",
+        help="search directory for the list of test cases",
+    )
     group = parser.add_argument_group("ctest options")
     group.add_argument(
         "--rerun-failed", action="store_true", help="run only the tests that failed previously"
@@ -302,7 +307,7 @@ def main(argv=None):
     opts = "--sbatch" if args.sbatch else ""
     if not args.rerun_failed:
         # create CTestTestfile.cmake
-        create_ctest_file(testlist, excl, resutest, opts, args.nlist)
+        create_ctest_file(testlist, excl, resutest, opts, args.nlist, testdir=args.testdir)
     parallel = CFG.get("parallel", 0)
     labels = set()
     if not parallel:
@@ -340,7 +345,7 @@ def main(argv=None):
     return proc.returncode
 
 
-def create_ctest_file(testlist, exclude, destdir, options, nlist=None):
+def create_ctest_file(testlist, exclude, destdir, options, nlist=None, testdir=None):
     """Create the CTestTestfile.cmake file.
 
     Arguments:
@@ -352,7 +357,9 @@ def create_ctest_file(testlist, exclude, destdir, options, nlist=None):
     """
     datadir = Path(osp.normpath(osp.join(RUNASTER_ROOT, "share", "aster"))).as_posix()
     bindir = osp.normpath(osp.join(RUNASTER_ROOT, "bin"))
-    testdir = osp.join(datadir, "tests")
+    if testdir is None:
+        testdir = osp.join(datadir, "tests")
+
     assert osp.isdir(testdir), f"no such directory {testdir}"
     re_comment = re.compile("^ *#.*$", re.M)
     if osp.isfile(testlist):
@@ -378,7 +385,7 @@ def create_ctest_file(testlist, exclude, destdir, options, nlist=None):
         icount += 1
         text = [
             f"set(COMPONENT_NAME ASTER_{tag})",
-            _build_def(bindir, datadir, lexport[:size], options),
+            _build_def(bindir, datadir, lexport[:size], options, testdir),
         ]
         lexport = lexport[size:]
         filename = osp.join(destdir, "CTestTestfile.cmake")
@@ -391,7 +398,7 @@ def create_ctest_file(testlist, exclude, destdir, options, nlist=None):
 
 CTEST_DEF = """
 set(TEST_NAME ${{COMPONENT_NAME}}_{testname})
-add_test(${{TEST_NAME}} {ASTERDATADIR}/run_aster_for_ctest{ext} {options} {ASTERDATADIR}/tests/{testname}.export)
+add_test(${{TEST_NAME}} {ASTERDATADIR}/run_aster_for_ctest{ext} {options} {TESTDIR}/{testname}.export)
 set_tests_properties(${{TEST_NAME}} PROPERTIES
                      LABELS "${{COMPONENT_NAME}} {labels}"
                      PROCESSORS {processors}
@@ -411,7 +418,7 @@ zzzz401a
 """
 
 
-def _build_def(bindir, datadir, lexport, options):
+def _build_def(bindir, datadir, lexport, options, testdir):
     re_list = re.compile("P +testlist +(.*)$", re.M)
     re_nod = re.compile("P +mpi_nbnoeud +([0-9]+)", re.M)
     re_mpi = re.compile("P +mpi_nbcpu +([0-9]+)", re.M)
@@ -461,6 +468,7 @@ def _build_def(bindir, datadir, lexport, options):
                 timeout=timeout,
                 options=options,
                 ASTERDATADIR=datadir,
+                TESTDIR=testdir,
                 ext=".bat" if RUNASTER_PLATFORM == "win" else "",
             )
         )
