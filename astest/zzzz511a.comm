@@ -243,6 +243,38 @@ evol_me = STAT_NON_LINE(
     ),
 )
 
+# pour vérifier la correction de issue34211
+# -----------------------------------------
+CALC_CHAMP(
+    reuse=evol_me,
+    RESULTAT=evol_me,
+    DEFORMATION=("EPSI_ELGA"),
+    TOUT_ORDRE="OUI",
+    GROUP_MA=("massif", "grille", "coque"),
+)
+
+CALC_CHAMP(
+    reuse=evol_me,
+    RESULTAT=evol_me,
+    DEFORMATION=("EPSI_ELNO"),
+    TOUT_ORDRE="OUI",
+    GROUP_MA=("massif",),
+)
+
+evol_cyl = MODI_REPERE(
+    RESULTAT=evol_me,
+    MODI_CHAM=(
+        _F(NOM_CHAM="EPSI_ELGA", TYPE_CHAM="TENS_3D"),
+        _F(NOM_CHAM="EPSI_ELNO", TYPE_CHAM="TENS_3D"),
+    ),
+    REPERE="CYLINDRIQUE",
+    AFFE=_F(ORIGINE=(10000.0, 0.0, 0.0), AXE_Z=(0.0, 0.0, 1.0), TOUT="OUI"),
+)
+
+IMPR_RESU(UNITE=6, FORMAT="RESULTAT", RESU=(_F(RESULTAT=evol_cyl, NOM_CHAM="EPSI_ELGA"),))
+# fin de la vérification
+
+
 iterations = RECU_TABLE(CO=evol_me, NOM_PARA="ITER_GLOB")
 
 
@@ -272,6 +304,16 @@ resu_sp = POST_CHAMP(
     RESULTAT=evol_me,
     TOUT_ORDRE="OUI",
     GROUP_MA="coque",
+    MIN_MAX_SP=(
+        _F(NOM_CHAM="VARC_ELGA", NOM_CMP="TEMP", TYPE_MAXI="MAXI", NUME_CHAM_RESU=1),
+        _F(NOM_CHAM="VARC_ELNO", NOM_CMP="TEMP", TYPE_MAXI="MAXI", NUME_CHAM_RESU=1),
+    ),
+)
+
+# même appel sans GROUP_MA
+resu_sp2 = POST_CHAMP(
+    RESULTAT=evol_me,
+    TOUT_ORDRE="OUI",
     MIN_MAX_SP=(
         _F(NOM_CHAM="VARC_ELGA", NOM_CMP="TEMP", TYPE_MAXI="MAXI", NUME_CHAM_RESU=1),
         _F(NOM_CHAM="VARC_ELNO", NOM_CMP="TEMP", TYPE_MAXI="MAXI", NUME_CHAM_RESU=1),

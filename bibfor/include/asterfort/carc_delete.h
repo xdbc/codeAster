@@ -15,24 +15,10 @@
 ! You should have received a copy of the GNU General Public License
 ! along with code_aster.  If not, see <http://www.gnu.org/licenses/>.
 ! --------------------------------------------------------------------
-
-!
 !
 interface
-    subroutine load_neum_evcd(stop      , inst_curr , load_name, i_load, load_nume, ligrel_calc,&
-                              nb_in_maxi, nb_in_prep, lpain    , lchin , base       ,&
-                              resu_elem , vect_elem)
-        character(len=1), intent(in) :: stop
-        real(kind=8), intent(in) :: inst_curr
-        character(len=8), intent(in) :: load_name
-        integer, intent(in) :: i_load, load_nume
-        character(len=19), intent(in) :: ligrel_calc
-        integer, intent(in) :: nb_in_maxi
-        character(len=*), intent(inout) :: lpain(nb_in_maxi)
-        character(len=*), intent(inout) :: lchin(nb_in_maxi)
-        integer, intent(in) :: nb_in_prep
-        character(len=19), intent(inout) :: resu_elem
-        character(len=19), intent(in) :: vect_elem
-        character(len=1), intent(in) :: base
-    end subroutine load_neum_evcd
+    subroutine carc_delete(prepMapCarcri)
+        use BehaviourPrepare_type
+        type(BehaviourPrep_MapCarcri), intent(inout) :: prepMapCarcri
+    end subroutine carc_delete
 end interface
