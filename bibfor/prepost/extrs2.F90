@@ -149,7 +149,6 @@ subroutine extrs2(resu0, resu1, typcon, lrest, mailla, &
             end if
             if (lrest) then
                 call dismoi('NOM_MAILLA', chamin, 'CHAMP', repk=nomavr)
-                ASSERT(noma1 .eq. nomavr)
                 if (noma1 .ne. nomavr) then
                     valk(1) = resuin
                     valk(2) = nomavr
