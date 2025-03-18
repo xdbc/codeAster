@@ -160,7 +160,7 @@ def get_shared_tmpdir(prefix, default_dir=None):
     If asrun shared tmpdir is not known, use *default_dir*.
     """
     if not HAS_ASRUN:
-        return tempfile.mkdtemp(prefix="shared_tmp", dir=default_dir)
+        return tempfile.mkdtemp(prefix="code_aster_shared_tmp", dir=default_dir)
 
     if getattr(get_shared_tmpdir, "cache_run", None) is None:
         get_shared_tmpdir.cache_run = create_run_instance(
