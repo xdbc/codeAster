@@ -94,7 +94,6 @@ subroutine modelCheckFluidFormulation(model)
 ! -------------- Check that we used the same formulation 
                  if (FEForm2 .ne. FEForm) then
                      call utmess('F', 'FLUID1_8')
-                     ASSERT(ASTER_FALSE)
                  end if 
              end do 
              AS_DEALLOCATE(vi=cellFluid)
