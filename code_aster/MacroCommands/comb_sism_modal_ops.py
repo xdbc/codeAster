@@ -1,6 +1,6 @@
 # coding: utf-8
 
-# Copyright (C) 1991 - 2023  EDF R&D                www.code-aster.org
+# Copyright (C) 1991 - 2025  EDF R&D                www.code-aster.org
 #
 # This file is part of Code_Aster.
 #
@@ -1847,12 +1847,8 @@ def comb_sism_modal_ops(self, **args):
                 # shown_name
                 show_name, show_type = _get_object_repr(mode_meca)
                 # info of mode_meca
-                UTMESS(
-                    "I",
-                    "SEISME_15",
-                    valk=(show_name, comb_mode["TYPE"], str(args["OPTION"])),
-                    vali=len(freqs),
-                )
+                valk = (show_name, comb_mode["TYPE"], str(args["OPTION"]))
+                UTMESS("I", "SEISME_15", valk=valk, vali=len(freqs))
                 # info for modal basis to be considered/combined
                 for direction in ["OX", "OY", "OZ"]:
                     if "OX" in direction:
@@ -1869,18 +1865,13 @@ def comb_sism_modal_ops(self, **args):
                         masse_effe_un = l_masse_effe_un[2]
                     UTMESS("I", "SEISME_48")
                     for i_freq in range(len(freqs)):
-                        UTMESS(
-                            "I",
-                            "SEISME_49",
-                            vali=nume_modes[i_freq],
-                            valr=(
-                                freqs[i_freq],
-                                fact_partici[i_freq],
-                                masse_effe[i_freq],
-                                masse_effe_un[i_freq],
-                            ),
-                            valk=direction,
+                        valr = (
+                            freqs[i_freq],
+                            fact_partici[i_freq],
+                            masse_effe[i_freq],
+                            masse_effe_un[i_freq],
                         )
+                        UTMESS("I", "SEISME_49", vali=nume_modes[i_freq], valr=valr, valk=direction)
                 # about spectra
                 for i_dir in range(len(spectres[0])):
                     # Spectrum information
@@ -1896,13 +1887,9 @@ def comb_sism_modal_ops(self, **args):
                     # info of read value on spectra
                     UTMESS("I", "SEISME_53")
                     for i_freq in range(len(freqs)):
-                        UTMESS(
-                            "I",
-                            "SEISME_54",
-                            vali=nume_modes[i_freq],
-                            valr=(freqs[i_freq], amors[i_freq], l_SA[spectre_dir][i_freq]),
-                            valk=spectre_dir,
-                        )
+                        vali = nume_modes[i_freq]
+                        valr = (freqs[i_freq], amors[i_freq], l_SA[spectre_dir][i_freq])
+                        UTMESS("I", "SEISME_54", vali=vali, valr=valr, valk=spectre_dir)
                 # about correction by pseudo-mode
                 if mode_corr == "OUI":
                     for i_dir in range(len(spectres[0])):
@@ -1914,13 +1901,10 @@ def comb_sism_modal_ops(self, **args):
                             spectre_nature,
                         ] = [spectres[i][i_dir] for i in range(5)]
                         # cutting frequency et ZPA
+                        valr = (l_pseudo[spectre_dir][0], l_pseudo[spectre_dir][1])
+                        valk = (spectre_dir, "mono_appui")
                         UTMESS("I", "SEISME_56")
-                        UTMESS(
-                            "I",
-                            "SEISME_57",
-                            valr=(l_pseudo[spectre_dir][0], l_pseudo[spectre_dir][1]),
-                            valk=(spectre_dir, "mono_appui"),
-                        )
+                        UTMESS("I", "SEISME_57", valr=valr, valk=valk)
                 # about combinaison of response due to DDS
                 if comb_dds_correle:
                     UTMESS("I", "SEISME_19", valk=comb_dds_correle)
@@ -2362,12 +2346,8 @@ def comb_sism_modal_ops(self, **args):
                 # shown_name
                 show_name, show_type = _get_object_repr(mode_meca)
                 # info of mode_meca
-                UTMESS(
-                    "I",
-                    "SEISME_15",
-                    valk=(show_name, comb_mode["TYPE"], str(args["OPTION"])),
-                    vali=len(freqs),
-                )
+                valk = (show_name, comb_mode["TYPE"], str(args["OPTION"]))
+                UTMESS("I", "SEISME_15", valk=valk, vali=len(freqs))
                 # info for modal basis to be considered/combined
                 for direction in ["OX", "OY", "OZ"]:
                     if "OX" in direction:
@@ -2384,18 +2364,14 @@ def comb_sism_modal_ops(self, **args):
                         masse_effe_un = l_masse_effe_un[2]
                     UTMESS("I", "SEISME_48")
                     for i_freq in range(len(freqs)):
-                        UTMESS(
-                            "I",
-                            "SEISME_49",
-                            vali=nume_modes[i_freq],
-                            valr=(
-                                freqs[i_freq],
-                                fact_partici[i_freq],
-                                masse_effe[i_freq],
-                                masse_effe_un[i_freq],
-                            ),
-                            valk=direction,
+                        vali = nume_modes[i_freq]
+                        valr = (
+                            freqs[i_freq],
+                            fact_partici[i_freq],
+                            masse_effe[i_freq],
+                            masse_effe_un[i_freq],
                         )
+                        UTMESS("I", "SEISME_49", vali=vali, valr=valr, valk=direction)
                 # about spectra
                 for i_dir in range(max(len(dir_all), len(D_e_dirs_all))):
                     direction = dir_all[i_dir]
@@ -2432,15 +2408,12 @@ def comb_sism_modal_ops(self, **args):
                             if mode_corr == "OUI":
                                 # cutting frequency et ZPA
                                 UTMESS("I", "SEISME_56")
-                                UTMESS(
-                                    "I",
-                                    "SEISME_57",
-                                    valr=(
-                                        l_pseudo[spectre_dir][nom_appui][0],
-                                        l_pseudo[spectre_dir][nom_appui][1],
-                                    ),
-                                    valk=(spectre_dir, nom_appui),
+                                valr = (
+                                    l_pseudo[spectre_dir][nom_appui][0],
+                                    l_pseudo[spectre_dir][nom_appui][1],
                                 )
+                                valk = (spectre_dir, nom_appui)
+                                UTMESS("I", "SEISME_57", valr=valr, valk=valk)
                 # about combinaison of response due to DDS
                 if comb_dds_correle:
                     UTMESS("I", "SEISME_19", valk=comb_dds_correle)
