@@ -16,7 +16,12 @@
 /* along with code_aster.  If not, see <http://www.gnu.org/licenses/>.  */
 /* -------------------------------------------------------------------- */
 
+#include "aster.h"
+
+#ifndef ASTER_PLATFORM_MINGW
 #define CODEASTER_IMPORT_ARRAY 1
+#endif
+
 #include "aster_numpy.h"
 
 extern void calc_SPEC_OSCI( int, double *, double *, int, double *, int, double *, double * );
@@ -141,7 +146,10 @@ static struct PyModuleDef aster_fonctions_def = {
 
 PyObject *PyInit_aster_fonctions( void ) {
     PyObject *aster_fonctions = PyModule_Create( &aster_fonctions_def );
+
+#ifndef ASTER_PLATFORM_MINGW
     import_array();
+#endif
     return aster_fonctions;
 }
 #endif
