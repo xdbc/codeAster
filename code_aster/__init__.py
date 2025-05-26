@@ -71,6 +71,20 @@ import sys
 
 python_version = sys.version_info
 
+if sys.platform == "win32" and python_version >= (3, 8):
+    # On Windows, we need to ensure that the DLLs are found, from Python 3.8 we need to 
+    # use os.add_dll_directory to add the directory containing the DLLs.
+    # Add the directory of the current script to the DLL search path
+    # This is necessary for Python 3.8+ on Windows to find the DLLs.
+    # To simplify we use the LD_LIBRARY_PATH environment variable like on Unix systems.
+    ld_library_path = os.getenv("LD_LIBRARY_PATH", "")
+    if ld_library_path:
+        # Split the LD_LIBRARY_PATH and add each directory
+        for path in ld_library_path.split(os.pathsep):
+            print('Adding directory:', path)
+            if os.path.isdir(path):
+                print(os.add_dll_directory(os.path.abspath(path)))
+
 try:
     # embedded modules must be imported before libaster
     # because there are set up by initAsterModules
@@ -86,41 +100,6 @@ try:
     from .Utilities.rc import rc
     from .Utilities.version import __version__
 except ImportError as e:
-    if "DLL load failed" in str(e) and python_version >= (3, 8):
-        # This is a workaround for the issue with DLL loading on Windows
-        # The error occurs when the DLL is not found or cannot be loaded.
-        # It is not related to the code_aster package itself.
-
-        # Try to add the directory using os.add_dll_directory
-        path_dlls = ("C:\\Windows\\System32",
-                     os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
-
-
-        for dll_path in path_dlls:
-            if os.path.isdir(dll_path):
-                print(os.add_dll_directory(dll_path))
-            else:
-                raise ImportError(f"Directory {dll_path} does not exist.")
-        
-        try :
-            import aster
-            import aster_core
-            import aster_fonctions
-            import med_aster
-            import libaster
-
-            # setup, do not keep references here...
-            del aster, aster_core, aster_fonctions, med_aster, libaster
-
-            # ... except for rc and package info
-            from .Utilities.rc import rc
-            from .Utilities.version import __version__
-        except ImportError as e:
-            # If the import fails again, raise the original exception
-            raise ImportError(f"Failed to import aster modules: {e}")
-    else:
-        raise e
-
     # AsterStudy only uses code_aster/Cata without the extensions modules (.so).
     # So, the exception is only raised during the building process.
     if os.environ.get("WAFLOCK"):
