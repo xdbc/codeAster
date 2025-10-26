@@ -19,8 +19,8 @@
 #include "asterf_types.h"
 !
 interface
-    subroutine modelCheck(model, lCheckJacobian, lCheckFSINorms, lCheckPlaneity)
+    subroutine modelCheck(model, lCheckJacobian, lCheckFSINorms, lCheckPlaneity, lCheckFSIFormulation)
         character(len=8), intent(in) :: model
-        aster_logical, intent(in) :: lCheckJacobian, lCheckFSINorms, lCheckPlaneity
+        aster_logical, intent(in) :: lCheckJacobian, lCheckFSINorms, lCheckPlaneity, lCheckFSIFormulation
     end subroutine modelCheck
 end interface
