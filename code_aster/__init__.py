@@ -99,7 +99,7 @@ try:
     # ... except for rc and package info
     from .Utilities.rc import rc
     from .Utilities.version import __version__
-except ImportError as e:
+except ImportError:
     # AsterStudy only uses code_aster/Cata without the extensions modules (.so).
     # So, the exception is only raised during the building process.
     if os.environ.get("WAFLOCK"):
